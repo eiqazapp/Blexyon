@@ -118,7 +118,7 @@ export async function parseIntentWithGemini(
     .slice(0, 5);
   const safeExcludeDomains = (parsed.excludeDomains || [])
     .map((d) => safePublicDomain(d))
-    .filter((d): d is string => Boolean(d) && !safeIncludeDomains.includes(d))
+    .filter((d): d is string => typeof d === "string" && !safeIncludeDomains.includes(d))
     .slice(0, 5);
   const safeQueries = (parsed.compiledQueries || [])
     .map((q) => q.trim())

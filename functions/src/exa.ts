@@ -269,7 +269,7 @@ export async function createExaMonitor(
   }
   const excludeDomains = (opts.excludeDomains || [])
     .map((d) => safePublicDomain(d))
-    .filter((d): d is string => Boolean(d) && !includeDomains.has(d));
+    .filter((d): d is string => typeof d === "string" && !includeDomains.has(d));
 
   const searchConfig: Record<string, unknown> = {
     query: opts.query.slice(0, 1500),
