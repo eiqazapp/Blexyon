@@ -89,9 +89,9 @@ class BlexyonBillingManager(
             .setProductList(productList)
             .build()
 
-        billingClient.queryProductDetailsAsync(params) { result, detailsList ->
+        billingClient.queryProductDetailsAsync(params) { result, detailsResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                _productDetails.value = detailsList.associateBy { it.productId }
+                _productDetails.value = detailsResult.productDetailsList.associateBy { it.productId }
             } else {
                 Log.w(TAG, "queryProductDetailsAsync failed (${result.responseCode}): ${result.debugMessage}")
             }
