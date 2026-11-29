@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Blexyon</string>
+    <string name="widget_name">Radar de sinais Blexyon</string>
+    <string name="widget_description">Mostra oportunidades não lidas e o último sinal capturado.</string>
+    <string name="widget_empty_title">Nenhum sinal ainda</string>
+    <string name="widget_empty_subtitle">Crie um radar no Blexyon para iniciar o monitoramento.</string>
+    <string name="widget_unread_suffix">não lidas</string>
+    <string name="widget_refresh">Atualizar</string>
+    <string name="notification_channel_name">Sinais inteligentes Blexyon</string>
+    <string name="notification_channel_description">Alertas instantâneos e resumos diários dos seus radares Blexyon.</string>
+</resources>

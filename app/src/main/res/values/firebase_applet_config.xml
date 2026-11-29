@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-blexyon-f10f0894-5a8f-449c-807a-e2ddf3f627ff</string>
+    <string name="recaptcha_site_key" translatable="false">6LfSWTIuAAAAAKMibgiC1m3A6jJRRXvJJ31fWW1W</string>
+</resources>

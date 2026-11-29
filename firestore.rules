@@ -1,0 +1,199 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSupportedLanguage(lang) {
+      return lang in ['ar', 'en', 'fr', 'es', 'pt', 'de', 'it'];
+    }
+
+    function isValidThemeMode(mode) {
+      return mode in ['dark', 'light', 'system'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['deals', 'jobs', 'tech', 'finance', 'sports', 'competitors', 'custom'];
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.userId is string && data.userId == uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.preferredLanguage is string && isSupportedLanguage(data.preferredLanguage) &&
+             data.themeMode is string && isValidThemeMode(data.themeMode) &&
+             data.digestHourUtc is int && data.digestHourUtc >= 0 && data.digestHourUtc <= 23 &&
+             data.instantPushEnabled is bool &&
+             (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512)) &&
+             data.subscriptionTier is string && data.subscriptionTier in ['free', 'pro', 'max'] &&
+             data.radarLimit is int && data.radarLimit >= 1 && data.radarLimit <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function userTier(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        ? get(/databases/$(database)/documents/users/$(uid)).data.subscriptionTier
+        : 'free';
+    }
+
+    function isAllowedForTier(tier, cadenceHours, priorityMode) {
+      return (tier == 'free' && cadenceHours == 24 && priorityMode == 'digest') ||
+             (tier == 'pro' && cadenceHours in [24, 3] && priorityMode in ['instant', 'digest']) ||
+             (tier == 'max' && cadenceHours in [24, 3, 1] && priorityMode in ['instant', 'digest']);
+    }
+
+    function isValidRadar(data, uid) {
+      return data.userId is string && data.userId == uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.rawPrompt is string && data.rawPrompt.size() >= 1 && data.rawPrompt.size() <= 2000 &&
+             data.compiledQuery is string && data.compiledQuery.size() <= 2000 &&
+             data.includeCriteria is string && data.includeCriteria.size() <= 1000 &&
+             data.excludeCriteria is string && data.excludeCriteria.size() <= 1000 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.targetLanguage is string && isSupportedLanguage(data.targetLanguage) &&
+             data.cadenceHours is int && data.cadenceHours in [24, 3, 1] &&
+             data.priorityMode is string && data.priorityMode in ['instant', 'digest'] &&
+             data.active is bool &&
+             (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 1000)) &&
+             (!('exaMonitorId' in data) || (data.exaMonitorId is string && data.exaMonitorId.size() <= 256)) &&
+             data.matchCount is int && data.matchCount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlertUpdate(data, prev) {
+      return data.diff(prev).affectedKeys().hasOnly(['read', 'saved', 'updatedAt']) &&
+             data.read is bool &&
+             data.saved is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time &&
+             data.userId == prev.userId &&
+             data.radarId == prev.radarId &&
+             data.createdAt == prev.createdAt;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      // Client may initialize profile ONLY as free tier with radarLimit = 2
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'preferredLanguage', 'themeMode',
+                         'digestHourUtc', 'instantPushEnabled', 'subscriptionTier',
+                         'radarLimit', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'preferredLanguage', 'themeMode',
+                         'digestHourUtc', 'instantPushEnabled', 'fcmToken',
+                         'subscriptionTier', 'radarLimit', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().subscriptionTier == 'free' &&
+                       incoming().radarLimit == 2 &&
+                       isValidUserProfile(incoming(), userId);
+
+      // Client may update preferences & fcmToken ONLY; subscriptionTier and radarLimit are server-only
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().subscriptionTier == existing().subscriptionTier &&
+                       incoming().radarLimit == existing().radarLimit &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'preferredLanguage', 'themeMode',
+                         'digestHourUtc', 'instantPushEnabled', 'fcmToken', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /radars/{radarId} {
+        allow get: if isOwner(userId) && isValidId(radarId);
+        allow list: if isOwner(userId);
+
+        // Client fallback creates radars without server-only Exa fields and respects tier cadence/priority
+        allow create: if isOwner(userId) &&
+                         isValidId(radarId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'rawPrompt', 'compiledQuery',
+                           'includeCriteria', 'excludeCriteria', 'category',
+                           'targetLanguage', 'cadenceHours', 'priorityMode',
+                           'active', 'matchCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'rawPrompt', 'compiledQuery',
+                           'includeCriteria', 'excludeCriteria', 'category',
+                           'targetLanguage', 'cadenceHours', 'priorityMode',
+                           'active', 'sourceUrl', 'matchCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().matchCount == 0 &&
+                         isValidRadar(incoming(), userId) &&
+                         isAllowedForTier(userTier(userId), incoming().cadenceHours, incoming().priorityMode);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(radarId) &&
+                         isValidRadar(incoming(), userId) &&
+                         (incoming().active == false || isAllowedForTier(userTier(userId), incoming().cadenceHours, incoming().priorityMode)) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().matchCount == existing().matchCount &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'rawPrompt', 'compiledQuery', 'includeCriteria',
+                           'excludeCriteria', 'category', 'targetLanguage', 'cadenceHours',
+                           'priorityMode', 'active', 'sourceUrl', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(radarId);
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+
+        // Alerts are written exclusively by server Cloud Functions (Admin SDK)
+        allow create: if false;
+
+        // Client may only toggle read/saved status
+        allow update: if isOwner(userId) &&
+                         isValidId(alertId) &&
+                         isValidAlertUpdate(incoming(), existing());
+
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /digests/{digestId} {
+        allow get: if isOwner(userId) && isValidId(digestId);
+        allow list: if isOwner(userId);
+
+        // Digests are written exclusively by server Cloud Functions (Admin SDK)
+        allow create, update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(digestId);
+      }
+    }
+  }
+}

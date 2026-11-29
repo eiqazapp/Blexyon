@@ -1,0 +1,6 @@
+{
+  "name": "Blexyon",
+  "description": "Smart cross-lingual semantic radar for opportunities, price drops, news, and events powered by intent matching and zero-noise filtering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

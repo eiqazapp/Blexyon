@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Blexyon</string>
+    <string name="widget_name">رادار إشارات Blexyon</string>
+    <string name="widget_description">يعرض عدد التنبيهات غير المقروءة وآخر الإشارات الملتقطة.</string>
+    <string name="widget_empty_title">لا توجد إشارات ملتقطة بعد</string>
+    <string name="widget_empty_subtitle">أنشئ راداراً في Blexyon لبدء الرصد الذكي.</string>
+    <string name="widget_unread_suffix">غير مقروء</string>
+    <string name="widget_refresh">تحديث</string>
+    <string name="notification_channel_name">إشارات Blexyon الذكية</string>
+    <string name="notification_channel_description">تنبيهات فورية ونشرات يومية من رادارات Blexyon النشطة.</string>
+</resources>

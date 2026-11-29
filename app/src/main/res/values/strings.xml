@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Blexyon</string>
+    <string name="widget_name">Blexyon Signal Radar</string>
+    <string name="widget_description">Shows unread opportunities and your latest captured signal.</string>
+    <string name="widget_empty_title">No signals captured yet</string>
+    <string name="widget_empty_subtitle">Create a radar in Blexyon to start scanning.</string>
+    <string name="widget_unread_suffix">unread</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="notification_channel_name">Blexyon Intelligence Signals</string>
+    <string name="notification_channel_description">Instant alerts and daily briefings from your active Blexyon radars.</string>
+</resources>

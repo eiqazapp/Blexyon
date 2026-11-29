@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user preferences, notification config, and server-authoritative subscription tier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["ar", "en", "fr", "es", "pt", "de", "it"],
+          "description": "UI and default alert language code."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["dark", "light", "system"],
+          "description": "Theme preference."
+        },
+        "digestHourUtc": { "type": "integer", "description": "UTC hour (0-23) for daily digest delivery." },
+        "instantPushEnabled": { "type": "boolean", "description": "Whether instant FCM alerts are enabled." },
+        "fcmToken": { "type": "string", "description": "Optional FCM registration token." },
+        "subscriptionTier": {
+          "type": "string",
+          "enum": ["free", "pro", "max"],
+          "description": "Server-managed subscription tier."
+        },
+        "radarLimit": { "type": "integer", "description": "Server-managed maximum active radars allowed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredLanguage",
+        "themeMode",
+        "digestHourUtc",
+        "instantPushEnabled",
+        "subscriptionTier",
+        "radarLimit",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Radar": {
+      "title": "Radar",
+      "description": "User-defined semantic intent monitor powered by Exa AI and Gemini.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short human-readable radar title." },
+        "rawPrompt": { "type": "string", "description": "Natural-language monitoring goal." },
+        "compiledQuery": { "type": "string", "description": "Semantic Exa AI search query." },
+        "includeCriteria": { "type": "string", "description": "Mandatory inclusion conditions." },
+        "excludeCriteria": { "type": "string", "description": "Noise exclusion conditions." },
+        "category": {
+          "type": "string",
+          "enum": ["deals", "jobs", "tech", "finance", "sports", "competitors", "custom"],
+          "description": "Radar category."
+        },
+        "targetLanguage": {
+          "type": "string",
+          "enum": ["ar", "en", "fr", "es", "pt", "de", "it"],
+          "description": "Target summary translation language."
+        },
+        "cadenceHours": { "type": "integer", "enum": [24, 3, 1], "description": "Scan interval in hours." },
+        "priorityMode": {
+          "type": "string",
+          "enum": ["instant", "digest"],
+          "description": "Alert delivery priority mode."
+        },
+        "active": { "type": "boolean", "description": "Whether radar scanning is active." },
+        "sourceUrl": { "type": "string", "description": "Optional shared URL to monitor." },
+        "exaMonitorId": { "type": "string", "description": "Optional Exa Monitor identifier." },
+        "matchCount": { "type": "integer", "description": "Server-incremented matched signal count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "rawPrompt",
+        "compiledQuery",
+        "includeCriteria",
+        "excludeCriteria",
+        "category",
+        "targetLanguage",
+        "cadenceHours",
+        "priorityMode",
+        "active",
+        "matchCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AlertItem": {
+      "title": "AlertItem",
+      "description": "Server-filtered, translated, and clustered opportunity or event alert.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "radarId": { "type": "string", "description": "Source radar document ID." },
+        "radarTitle": { "type": "string", "description": "Source radar title snapshot." },
+        "eventClusterId": { "type": "string", "description": "Semantic cluster ID deduplicating related articles." },
+        "titleTranslated": { "type": "string", "description": "Alert headline translated to target language." },
+        "summaryTranslated": { "type": "string", "description": "Two-line concise summary in target language." },
+        "whyItMatched": { "type": "string", "description": "Explanation of intent and condition match." },
+        "extractedKeyValue": { "type": "string", "description": "Key extracted price, salary, deadline, or metric." },
+        "matchScore": { "type": "integer", "description": "Intent relevance percentage (0-100)." },
+        "earlySignal": { "type": "boolean", "description": "Whether signal was captured early." },
+        "sourcesCount": { "type": "integer", "description": "Number of merged sources in this event cluster." },
+        "primaryUrl": { "type": "string", "description": "Canonical external source URL." },
+        "read": { "type": "boolean", "description": "Whether user has read the alert." },
+        "saved": { "type": "boolean", "description": "Whether user bookmarked the alert." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": [
+        "userId",
+        "radarId",
+        "radarTitle",
+        "eventClusterId",
+        "titleTranslated",
+        "summaryTranslated",
+        "whyItMatched",
+        "extractedKeyValue",
+        "matchScore",
+        "earlySignal",
+        "sourcesCount",
+        "primaryUrl",
+        "read",
+        "saved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyDigest": {
+      "title": "DailyDigest",
+      "description": "Server-compiled 24-hour intelligence briefing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "YYYY-MM-DD digest key." },
+        "headline": { "type": "string", "description": "Briefing headline in user's preferred language." },
+        "summaryBody": { "type": "string", "description": "Synthesized summary of top signals." },
+        "highlightsCount": { "type": "integer", "description": "Number of highlights included." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "headline",
+        "summaryBody",
+        "highlightsCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, localization/theme preferences, and server-managed subscription quota."
+    },
+    "/users/{userId}/radars/{radarId}": {
+      "schema": { "$ref": "#/entities/Radar" },
+      "description": "User's semantic radar monitors."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertItem" },
+      "description": "Server-generated alerts delivered to the user."
+    },
+    "/users/{userId}/digests/{digestId}": {
+      "schema": { "$ref": "#/entities/DailyDigest" },
+      "description": "Server-generated daily digest briefings."
+    }
+  }
+}

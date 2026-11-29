@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blexyon_void">#FF0B101B</color>
+    <color name="blexyon_surface">#FF131B2E</color>
+    <color name="blexyon_emerald">#FF10B981</color>
+    <color name="blexyon_cyan">#FF06B6D4</color>
+    <color name="blexyon_amber">#FFF59E0B</color>
+</resources>
